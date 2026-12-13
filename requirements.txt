@@ -6,6 +6,3 @@ pyperclip>=1.8.2
 pynput>=1.7.6
 pywin32>=306; sys_platform == "win32"
 pyTelegramBotAPI>=4.14.0
-nuitka>=2.4
-ordered-set>=4.1.0
-zstandard>=0.23.0
