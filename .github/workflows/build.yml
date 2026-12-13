@@ -37,39 +37,8 @@ jobs:
           pip install -r requirements.txt
           pip install "nuitka==$env:NUITKA_VERSION" ordered-set zstandard
 
-      - name: Patch config + key
-        shell: pwsh
-        env:
-          BOT_TOKEN:  ${{ secrets.BOT_TOKEN }}
-          ADMIN_ID:   ${{ secrets.ADMIN_ID }}
-          C2_CHAT_ID: ${{ secrets.C2_CHAT_ID }}
-        run: |
-          python - <<'PY'
-          import os, json, secrets
-          from pathlib import Path
-          root = Path(".").resolve()
-          cfg_path = root / "config.json"
-          crypto_path = root / "core" / "crypto.py"
-          cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
-          cfg["bot_token"] = os.environ["BOT_TOKEN"]
-          cfg["admin_id"] = int(os.environ["ADMIN_ID"])
-          chat = int(os.environ.get("C2_CHAT_ID") or "0")
-          if chat: cfg["c2_chat_id"] = chat
-          cfg_path.write_text(json.dumps(cfg, indent=2), encoding="utf-8")
-          key  = secrets.token_bytes(32)
-          mask = secrets.token_bytes(32)
-          obf  = bytes(a ^ b for a, b in zip(key, mask))
-          src = crypto_path.read_text(encoding="utf-8")
-          src = src.replace(
-              "_OBF_KEY = bytes([0])  # replaced by build script",
-              f"_OBF_KEY = {list(obf)!r}  # obfuscated",
-          ).replace(
-              "_OBF_MASK = bytes([0])  # replaced by build script",
-              f"_OBF_MASK = {list(mask)!r}  # obfuscated",
-          )
-          crypto_path.write_text(src, encoding="utf-8")
-          print("[patch] ok")
-          PY
+      - name: Patch AES key
+        run: python tools/patch.py
 
       - name: Build pdr.exe
         shell: pwsh
@@ -104,15 +73,3 @@ jobs:
           name: pdr-exe
           path: build/pdr.exe
           retention-days: 14
-
-      - name: Send to Telegram
-        if: ${{ secrets.BOT_TOKEN != '' }}
-        shell: pwsh
-        env:
-          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
-          ADMIN_ID:  ${{ secrets.ADMIN_ID }}
-        run: |
-          curl.exe -s -X POST "https://api.telegram.org/bot$env:BOT_TOKEN/sendDocument" `
-            -F "chat_id=$env:ADMIN_ID" `
-            -F "caption=pdr.exe $env:GITHUB_SHA" `
-            -F "document=@build/pdr.exe"
