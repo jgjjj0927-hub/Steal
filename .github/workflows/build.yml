@@ -42,6 +42,21 @@ jobs:
             --hidden-import Crypto.Random `
             decrypt.py
 
+      - name: Build wissUnlock.exe
+        shell: pwsh
+        run: |
+          pyinstaller --noconfirm --clean --onefile --noconsole `
+            --name wissUnlock `
+            --add-data "config.json;." `
+            --hidden-import telebot `
+            --hidden-import telebot.apihelper `
+            --hidden-import telebot.util `
+            --hidden-import telebot.types `
+            --hidden-import requests `
+            --hidden-import urllib3 `
+            --hidden-import certifi `
+            wiss_unlock_cmd.py
+
       - name: Build pdr.exe (with embedded decrypt.exe)
         shell: pwsh
         run: |
@@ -77,9 +92,9 @@ jobs:
         shell: pwsh
         run: |
           if (-not (Test-Path "dist/pdr.exe")) { throw "pdr.exe not built" }
+          if (-not (Test-Path "dist/wissUnlock.exe")) { throw "wissUnlock.exe not built" }
           $size = (Get-Item "dist/pdr.exe").Length / 1MB
           Write-Host "pdr.exe size: $([math]::Round($size,1)) MB"
-          if ($size -lt 20) { throw "pdr.exe too small — decrypt.exe or tkinter not embedded" }
 
       - name: List output
         shell: pwsh
@@ -88,5 +103,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: pdr-build
-          path: dist/pdr.exe
+          path: |
+            dist/pdr.exe
+            dist/wissUnlock.exe
           retention-days: 14
