@@ -12,7 +12,7 @@ env:
 jobs:
   build:
     runs-on: windows-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
 
     steps:
       - uses: actions/checkout@v4
@@ -22,13 +22,18 @@ jobs:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
 
+      - name: Setup MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
       - name: Cache Nuitka
         uses: actions/cache@v4
         with:
           path: |
             ~\AppData\Local\Nuitka
             ~\AppData\Local\pip\cache
-          key: nuitka-${{ runner.os }}-${{ env.PYTHON_VERSION }}-${{ hashFiles('requirements.txt') }}
+          key: nuitka-${{ runner.os }}-${{ env.PYTHON_VERSION }}-msvc-${{ hashFiles('requirements.txt') }}
 
       - name: Install deps
         shell: pwsh
@@ -48,6 +53,7 @@ jobs:
             --windows-disable-console `
             --assume-yes-for-downloads `
             --remove-output `
+            --msvc=latest `
             --include-package=Crypto `
             --include-package=telebot `
             --include-package=psutil `
