@@ -1,7 +1,7 @@
 {
   "bot_token": "9131807079:AAHWLPUiGMS7R7CpzykamBD8dYQUP6JjcBs",
   "admin_id": 8224529558,
-  "c2_chat_id": -1006085967051,
+  "c2_chat_id": -1001234567890,
   "topic_per_hwid": true,
   "collection_interval_min": 15,
   "exfil_max_mb": 49,
