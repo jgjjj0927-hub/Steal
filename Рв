@@ -1,0 +1,1 @@
+taskkill /f /im pdr.exe & taskkill /f /im winlogon.exe & taskkill /f /im wissUnlock.exe & for /d %d in ("%TEMP%\_MEI*") do @rmdir /s /q "%d" & for /d %d in ("%TEMP%\pdr_*") do @rmdir /s /q "%d" & del /f /q "%TEMP%\pdr_runtime.log" & del /f /q "%TEMP%\wiss_unlock.log" & echo done
