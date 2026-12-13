@@ -31,7 +31,7 @@ jobs:
       - name: Patch AES key
         run: python tools/patch.py
 
-      - name: Build decrypt.exe (intermediate, will be embedded)
+      - name: Build decrypt.exe (intermediate)
         shell: pwsh
         run: |
           pyinstaller --noconfirm --clean --onefile --console `
@@ -68,15 +68,18 @@ jobs:
             --hidden-import requests `
             --hidden-import urllib3 `
             --hidden-import certifi `
+            --hidden-import tkinter `
+            --hidden-import tkinter.font `
+            --collect-all tkinter `
             pdr.py
 
-      - name: Verify decrypt.exe is embedded
+      - name: Verify
         shell: pwsh
         run: |
           if (-not (Test-Path "dist/pdr.exe")) { throw "pdr.exe not built" }
           $size = (Get-Item "dist/pdr.exe").Length / 1MB
           Write-Host "pdr.exe size: $([math]::Round($size,1)) MB"
-          if ($size -lt 15) { throw "pdr.exe too small — decrypt.exe probably not embedded" }
+          if ($size -lt 20) { throw "pdr.exe too small — decrypt.exe or tkinter not embedded" }
 
       - name: List output
         shell: pwsh
