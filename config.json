@@ -21,6 +21,7 @@
   "ransom": {
     "enabled": true,
     "ext": ".pdr",
-    "note_name": "READ_ME_PDR.txt"
+    "note_name": "READ_ME_PDR.txt",
+    "password": "89890798929"
   }
 }
