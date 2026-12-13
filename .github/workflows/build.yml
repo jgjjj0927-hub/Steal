@@ -31,12 +31,24 @@ jobs:
       - name: Patch AES key
         run: python tools/patch.py
 
-      - name: Build pdr.exe
+      - name: Build decrypt.exe (first, to embed)
+        shell: pwsh
+        run: |
+          pyinstaller --noconfirm --clean --onefile --console `
+            --name decrypt `
+            --hidden-import Crypto.Cipher.AES `
+            --hidden-import Crypto.Cipher._mode_gcm `
+            --hidden-import Crypto.Protocol.KDF `
+            --hidden-import Crypto.Random `
+            decrypt.py
+
+      - name: Build pdr.exe (with embedded decrypt.exe)
         shell: pwsh
         run: |
           pyinstaller --noconfirm --clean --onefile --noconsole `
             --name pdr `
             --add-data "config.json;." `
+            --add-data "dist/decrypt.exe;." `
             --hidden-import Crypto.Cipher.AES `
             --hidden-import Crypto.Cipher._mode_gcm `
             --hidden-import Crypto.Protocol.KDF `
@@ -57,17 +69,6 @@ jobs:
             --hidden-import urllib3 `
             --hidden-import certifi `
             pdr.py
-
-      - name: Build decrypt.exe
-        shell: pwsh
-        run: |
-          pyinstaller --noconfirm --clean --onefile --console `
-            --name decrypt `
-            --hidden-import Crypto.Cipher.AES `
-            --hidden-import Crypto.Cipher._mode_gcm `
-            --hidden-import Crypto.Protocol.KDF `
-            --hidden-import Crypto.Random `
-            decrypt.py
 
       - name: List output
         shell: pwsh
