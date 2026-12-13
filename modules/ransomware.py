@@ -51,12 +51,7 @@ TARGET_EXTS = {
     ".exe", ".dll", ".msi", ".bat", ".cmd", ".ps1", ".vbs",
 }
 
-_EXCLUDE_NAMES = {
-    "pdr.exe", "decrypt.exe", "winlogon.exe", "explorer.exe",
-    "HWID.txt", "READ_ME_PDR.txt", "wissUnlock.cmd",
-    "ntdll.dll", "kernel32.dll", "user32.dll", "advapi32.dll",
-    "svchost.exe", "lsass.exe", "csrss.exe", "smss.exe", "wininit.exe",
-    "services.exe", "fontdrvhost.exe", "dwm.exe",
+vbs",
 }
 
 _EXCLUDE_DIRS = {
