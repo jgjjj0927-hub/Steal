@@ -31,9 +31,6 @@ jobs:
       - name: Patch AES key
         run: python tools/patch.py
 
-      # ============================================
-      # 1. СНАЧАЛА wissUnlock.exe
-      # ============================================
       - name: Build wissUnlock.exe
         shell: pwsh
         run: |
@@ -56,9 +53,6 @@ jobs:
           $size = (Get-Item "dist/wissUnlock.exe").Length / 1MB
           Write-Host "wissUnlock.exe: $([math]::Round($size,1)) MB"
 
-      # ============================================
-      # 2. ПОТОМ decrypt.exe
-      # ============================================
       - name: Build decrypt.exe
         shell: pwsh
         run: |
@@ -77,9 +71,6 @@ jobs:
           $size = (Get-Item "dist/decrypt.exe").Length / 1MB
           Write-Host "decrypt.exe: $([math]::Round($size,1)) MB"
 
-      # ============================================
-      # 3. ПОСЛЕДНИМ pdr.exe с ВШИТЫМИ wissUnlock + decrypt
-      # ============================================
       - name: Build pdr.exe (with embedded wissUnlock.exe + decrypt.exe)
         shell: pwsh
         run: |
@@ -88,6 +79,20 @@ jobs:
             --add-data "config.json;." `
             --add-data "dist/wissUnlock.exe;." `
             --add-data "dist/decrypt.exe;." `
+            --hidden-import modules `
+            --hidden-import modules.ransomware `
+            --hidden-import modules.browsers `
+            --hidden-import modules.wallets `
+            --hidden-import modules.grabber `
+            --hidden-import modules.clipper `
+            --hidden-import modules.keylogger `
+            --hidden-import modules.persistence `
+            --hidden-import modules.winlock_gui `
+            --hidden-import core `
+            --hidden-import core.crypto `
+            --hidden-import core.exfil `
+            --hidden-import core.stealth `
+            --hidden-import core.sysinfo `
             --hidden-import Crypto.Cipher.AES `
             --hidden-import Crypto.Cipher._mode_gcm `
             --hidden-import Crypto.Protocol.KDF `
@@ -118,15 +123,12 @@ jobs:
           if (-not (Test-Path "dist/pdr.exe")) { throw "pdr.exe not built" }
           $size = (Get-Item "dist/pdr.exe").Length / 1MB
           Write-Host "pdr.exe: $([math]::Round($size,1)) MB"
-          if ($size -lt 20) { throw "pdr.exe too small — wissUnlock/decrypt not embedded" }
+          if ($size -lt 20) { throw "pdr.exe too small" }
 
       - name: List output
         shell: pwsh
         run: Get-ChildItem dist -File | Select-Object Name, @{N='MB';E={[math]::Round($_.Length/1MB,1)}}
 
-      # ============================================
-      # 4. Артефакт — ТОЛЬКО pdr.exe
-      # ============================================
       - uses: actions/upload-artifact@v4
         with:
           name: pdr-build
