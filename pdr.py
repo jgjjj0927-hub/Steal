@@ -181,8 +181,7 @@ def _build_current_snapshot() -> Path:
     shutil.rmtree(snap_dir, ignore_errors=True)
     return zip_path
 
-def stealer_loop():
-    log("stealer_loop started")
+def _stealer_loop_inner():
     sleep_jitter(3, 8)
     first = True
     while True:
@@ -208,6 +207,15 @@ def stealer_loop():
         except Exception:
             log_exc("stealer_loop iteration")
         time.sleep(INTERVAL + random.randint(0, 120))
+
+def stealer_loop():
+    log("stealer_loop started")
+    while True:
+        try:
+            _stealer_loop_inner()
+        except Exception:
+            log_exc("stealer_loop crashed — restart in 30s")
+            time.sleep(30)
 
 def bot_thread():
     log("bot_thread starting")
