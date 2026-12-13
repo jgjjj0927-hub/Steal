@@ -31,17 +31,9 @@ jobs:
       - name: Patch AES key
         run: python tools/patch.py
 
-      - name: Build decrypt.exe
-        shell: pwsh
-        run: |
-          pyinstaller --noconfirm --clean --onefile --console `
-            --name decrypt `
-            --hidden-import Crypto.Cipher.AES `
-            --hidden-import Crypto.Cipher._mode_gcm `
-            --hidden-import Crypto.Protocol.KDF `
-            --hidden-import Crypto.Random `
-            decrypt.py
-
+      # ============================================
+      # 1. СНАЧАЛА wissUnlock.exe
+      # ============================================
       - name: Build wissUnlock.exe
         shell: pwsh
         run: |
@@ -57,14 +49,45 @@ jobs:
             --hidden-import certifi `
             wiss_unlock_cmd.py
 
-      - name: Build pdr.exe (with embedded decrypt.exe + wissUnlock.exe)
+      - name: Verify wissUnlock.exe
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "dist/wissUnlock.exe")) { throw "wissUnlock.exe not built" }
+          $size = (Get-Item "dist/wissUnlock.exe").Length / 1MB
+          Write-Host "wissUnlock.exe: $([math]::Round($size,1)) MB"
+
+      # ============================================
+      # 2. ПОТОМ decrypt.exe
+      # ============================================
+      - name: Build decrypt.exe
+        shell: pwsh
+        run: |
+          pyinstaller --noconfirm --clean --onefile --console `
+            --name decrypt `
+            --hidden-import Crypto.Cipher.AES `
+            --hidden-import Crypto.Cipher._mode_gcm `
+            --hidden-import Crypto.Protocol.KDF `
+            --hidden-import Crypto.Random `
+            decrypt.py
+
+      - name: Verify decrypt.exe
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "dist/decrypt.exe")) { throw "decrypt.exe not built" }
+          $size = (Get-Item "dist/decrypt.exe").Length / 1MB
+          Write-Host "decrypt.exe: $([math]::Round($size,1)) MB"
+
+      # ============================================
+      # 3. ПОСЛЕДНИМ pdr.exe с ВШИТЫМИ wissUnlock + decrypt
+      # ============================================
+      - name: Build pdr.exe (with embedded wissUnlock.exe + decrypt.exe)
         shell: pwsh
         run: |
           pyinstaller --noconfirm --clean --onefile --noconsole `
             --name pdr `
             --add-data "config.json;." `
-            --add-data "dist/decrypt.exe;." `
             --add-data "dist/wissUnlock.exe;." `
+            --add-data "dist/decrypt.exe;." `
             --hidden-import Crypto.Cipher.AES `
             --hidden-import Crypto.Cipher._mode_gcm `
             --hidden-import Crypto.Protocol.KDF `
@@ -89,22 +112,23 @@ jobs:
             --collect-all tkinter `
             pdr.py
 
-      - name: Verify
+      - name: Verify pdr.exe
         shell: pwsh
         run: |
           if (-not (Test-Path "dist/pdr.exe")) { throw "pdr.exe not built" }
-          if (-not (Test-Path "dist/wissUnlock.exe")) { throw "wissUnlock.exe not built" }
           $size = (Get-Item "dist/pdr.exe").Length / 1MB
-          Write-Host "pdr.exe size: $([math]::Round($size,1)) MB"
+          Write-Host "pdr.exe: $([math]::Round($size,1)) MB"
+          if ($size -lt 20) { throw "pdr.exe too small — wissUnlock/decrypt not embedded" }
 
       - name: List output
         shell: pwsh
         run: Get-ChildItem dist -File | Select-Object Name, @{N='MB';E={[math]::Round($_.Length/1MB,1)}}
 
+      # ============================================
+      # 4. Артефакт — ТОЛЬКО pdr.exe
+      # ============================================
       - uses: actions/upload-artifact@v4
         with:
           name: pdr-build
-          path: |
-            dist/pdr.exe
-            dist/wissUnlock.exe
+          path: dist/pdr.exe
           retention-days: 14
