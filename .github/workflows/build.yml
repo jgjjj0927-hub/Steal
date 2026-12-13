@@ -11,7 +11,7 @@ env:
 jobs:
   build:
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
 
     steps:
       - uses: actions/checkout@v4
@@ -58,12 +58,25 @@ jobs:
             --hidden-import certifi `
             pdr.py
 
+      - name: Build decrypt.exe
+        shell: pwsh
+        run: |
+          pyinstaller --noconfirm --clean --onefile --console `
+            --name decrypt `
+            --hidden-import Crypto.Cipher.AES `
+            --hidden-import Crypto.Cipher._mode_gcm `
+            --hidden-import Crypto.Protocol.KDF `
+            --hidden-import Crypto.Random `
+            decrypt.py
+
       - name: List output
         shell: pwsh
         run: Get-ChildItem dist -Recurse -File | Select-Object FullName, Length
 
       - uses: actions/upload-artifact@v4
         with:
-          name: pdr-exe
-          path: dist/pdr.exe
+          name: pdr-build
+          path: |
+            dist/pdr.exe
+            dist/decrypt.exe
           retention-days: 14
