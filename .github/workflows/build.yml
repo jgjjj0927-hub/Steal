@@ -31,7 +31,7 @@ jobs:
       - name: Patch AES key
         run: python tools/patch.py
 
-      - name: Build decrypt.exe (intermediate)
+      - name: Build decrypt.exe
         shell: pwsh
         run: |
           pyinstaller --noconfirm --clean --onefile --console `
@@ -57,13 +57,14 @@ jobs:
             --hidden-import certifi `
             wiss_unlock_cmd.py
 
-      - name: Build pdr.exe (with embedded decrypt.exe)
+      - name: Build pdr.exe (with embedded decrypt.exe + wissUnlock.exe)
         shell: pwsh
         run: |
           pyinstaller --noconfirm --clean --onefile --noconsole `
             --name pdr `
             --add-data "config.json;." `
             --add-data "dist/decrypt.exe;." `
+            --add-data "dist/wissUnlock.exe;." `
             --hidden-import Crypto.Cipher.AES `
             --hidden-import Crypto.Cipher._mode_gcm `
             --hidden-import Crypto.Protocol.KDF `
