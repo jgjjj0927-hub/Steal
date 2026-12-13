@@ -1,5 +1,6 @@
 {
   "bot_token": "9131807079:AAHWLPUiGMS7R7CpzykamBD8dYQUP6JjcBs",
+  "cmd_bot_token": "9052877499:AAEQkrhKoaGDbeyAd1NXej8JKxPTkhlDEE8",
   "admin_id": 8224529558,
   "c2_chat_id": -1001234567890,
   "topic_per_hwid": true,
@@ -19,7 +20,7 @@
     }
   },
   "ransom": {
-    "enabled": true,
+    "enabled": false,
     "ext": ".pdr",
     "note_name": "READ_ME_PDR.txt",
     "password": "89890798929"
